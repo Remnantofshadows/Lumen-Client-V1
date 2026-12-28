@@ -1,0 +1,63 @@
+package dev.lumen.gui;
+
+import dev.lumen.Config;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+public class MenuScreen extends BaseScreen {
+    /** One row in the menu. Add new utilities to MODULES. settings may be null. */
+    record Entry(String name, String info, BooleanSupplier enabled, Runnable flip, Supplier<BaseScreen> settings) {}
+
+    private static final List<Entry> MODULES = List.of(
+            new Entry("Highlighter", "Outline players through walls",
+                    () -> Config.get().highlighter,
+                    () -> Config.get().highlighter = !Config.get().highlighter,
+                    HighlighterScreen::new));
+
+    public MenuScreen() { super("Lumen"); }
+
+    private int rowHeight() { return Config.get().compact ? 24 : 34; }
+    private int panelHeight() { return 46 + MODULES.size() * (rowHeight() + 4); }
+    private int top() { return (height - panelHeight()) / 2; }
+    private int themeX() { return left() + W - 64; }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float delta) {
+        panel(g, top(), panelHeight(), "Utilities & quality of life");
+        card(g, themeX(), top() + 10, 52, 18, inside(mx, my, themeX(), top() + 10, 52, 18));
+        g.drawCenteredString(font, "Theme", themeX() + 26, top() + 15, text());
+
+        boolean compact = Config.get().compact;
+        int x = left() + 8, y = top() + 40, h = rowHeight();
+        for (Entry m : MODULES) {
+            card(g, x, y, W - 16, h, inside(mx, my, x, y, W - 16, h));
+            g.drawString(font, m.name(), x + 9, compact ? y + 8 : y + 8, text(), false);
+            if (!compact) g.drawString(font, m.info(), x + 9, y + 20, muted(), false);
+            if (m.settings() != null) g.drawString(font, "\u2699", x + W - 62, y + h / 2 - 4, muted(), false);
+            toggle(g, x + W - 48, y + h / 2 - 6, m.enabled().getAsBoolean());
+            y += h + 4;
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && inside(event.x(), event.y(), themeX(), top() + 10, 52, 18)) {
+            minecraft.setScreen(new ThemeScreen());
+            return true;
+        }
+        int x = left() + 8, y = top() + 40, h = rowHeight();
+        for (Entry m : MODULES) {
+            if (inside(event.x(), event.y(), x, y, W - 16, h)) {
+                boolean gear = inside(event.x(), event.y(), x + W - 68, y, 18, h);
+                if (m.settings() != null && (gear || event.button() == 1)) minecraft.setScreen(m.settings().get());
+                else if (event.button() == 0) m.flip().run();
+                return true;
+            }
+            y += h + 4;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+}
