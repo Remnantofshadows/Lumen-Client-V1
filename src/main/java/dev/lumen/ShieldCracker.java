@@ -25,6 +25,7 @@ public final class ShieldCracker {
         if (step == 1) { // axe is now selected: hit if the target is still there and blocking
             if (client.player.getInventory().getSelectedSlot() == axeSlot && blockingTarget(client)) {
                 press(client.options.keyAttack);
+                if (Config.get().stuns) press(client.options.keyAttack); // second hit lands as the shield drops
             }
             step = 2;
         } else if (step == 2) { // go back to what was held before
@@ -33,7 +34,7 @@ public final class ShieldCracker {
             }
             step = 0;
             cooldown = 10;
-        } else if (Config.get().shieldCracker && cooldown == 0 && !client.player.isUsingItem() && blockingTarget(client)) {
+        } else if (Config.get().shieldCracker && cooldown == 0 && !SpearSwap.busy() && !client.player.isUsingItem() && blockingTarget(client)) {
             axeSlot = findAxe(client);
             if (axeSlot < 0) return; // no axe in the hotbar: do nothing
             previousSlot = client.player.getInventory().getSelectedSlot();

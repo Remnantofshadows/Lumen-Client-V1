@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class Lumen implements ClientModInitializer {
-    public static KeyMapping menuKey;
+    public static KeyMapping menuKey, spearKey;
 
     @Override
     public void onInitializeClient() {
@@ -18,6 +18,9 @@ public class Lumen implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lumen", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.lumen.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, category));
+        spearKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.lumen.spear", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+        ClientTickEvents.START_CLIENT_TICK.register(SpearSwap::tick);
         ClientTickEvents.START_CLIENT_TICK.register(ShieldCracker::tick); // before Auto Swing
         ClientTickEvents.START_CLIENT_TICK.register(AutoSwing::tick);
         ClientTickEvents.START_CLIENT_TICK.register(JumpReset::tick);

@@ -27,11 +27,15 @@ public class MenuScreen extends BaseScreen {
             new Entry("Shieldcracker", "Axe hit on blocking targets",
                     () -> Config.get().shieldCracker,
                     () -> Config.get().shieldCracker = !Config.get().shieldCracker,
-                    null),
+                    ExtraScreen::shield),
             new Entry("Auto Jump Reset", "Jumps when an entity hits you",
                     () -> Config.get().jumpReset,
                     () -> Config.get().jumpReset = !Config.get().jumpReset,
                     null),
+            new Entry("Spear Swap", "Spear lunge on your keybind",
+                    () -> Config.get().spearSwap,
+                    () -> Config.get().spearSwap = !Config.get().spearSwap,
+                    ExtraScreen::spear),
             new Entry("Protect Players", "Combat modules skip real players",
                     () -> Config.get().protectListed,
                     () -> Config.get().protectListed = !Config.get().protectListed,
@@ -41,11 +45,12 @@ public class MenuScreen extends BaseScreen {
 
     private int rowHeight() {
         boolean tooTall = 46 + MODULES.size() * 38 > height - 8;
-        return Config.get().compact || tooTall ? 24 : 34;
+        return Config.get().compact || tooTall ? 22 : 34;
     }
-    private int panelHeight() { return 46 + MODULES.size() * (rowHeight() + 4); }
-    private int top() { return (height - panelHeight()) / 2; }
-    private int themeX() { return left() + W - 64; }
+    private int panelHeight() { return 46 + MODULES.size() * (rowHeight() + gap()); }
+    private int gap() { return rowHeight() < 34 ? 3 : 4; }
+    private int top() { return topFor(panelHeight()); }
+    private int themeX() { return left() + W - 80; }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
@@ -57,10 +62,10 @@ public class MenuScreen extends BaseScreen {
         for (Entry m : MODULES) {
             card(g, x, y, W - 16, h, inside(mx, my, x, y, W - 16, h));
             g.drawString(font, m.name(), x + 9, y + 8, text(), false);
-            if (h > 24) g.drawString(font, m.info(), x + 9, y + 20, muted(), false);
+            if (h > 22) g.drawString(font, m.info(), x + 9, y + 20, muted(), false);
             if (m.settings() != null) g.drawString(font, "\u2699", x + W - 62, y + h / 2 - 4, muted(), false);
             toggle(g, x + W - 48, y + h / 2 - 6, m.enabled().getAsBoolean());
-            y += h + 4;
+            y += h + gap();
         }
     }
 
@@ -78,7 +83,7 @@ public class MenuScreen extends BaseScreen {
                 else if (event.button() == 0) m.flip().run();
                 return true;
             }
-            y += h + 4;
+            y += h + gap();
         }
         return super.mouseClicked(event, doubleClick);
     }

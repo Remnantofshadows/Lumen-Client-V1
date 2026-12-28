@@ -24,9 +24,9 @@ public class ModuleScreen extends BaseScreen {
     static ModuleScreen swing() { return new ModuleScreen("Auto Swing", Config.get().swingItems, false); }
     static ModuleScreen aim() { return new ModuleScreen("Aim Assist", Config.get().aimItems, true); }
 
-    private int panelHeight() { return aim ? 220 : 178; }
-    private int top() { return (height - panelHeight()) / 2; }
-    private int listTop() { return top() + (aim ? 92 : 50); }
+    private int panelHeight() { return 220; }
+    private int top() { return topFor(panelHeight()); }
+    private int listTop() { return top() + 92; }
     private int buttonY() { return listTop() + ROWS * 16 + 4; }
     private int barX() { return left() + 100; }
 
@@ -49,6 +49,16 @@ public class ModuleScreen extends BaseScreen {
             g.drawString(font, "Focus", x + 14, t + 64, text(), false);
             for (int i = 0; i < Config.FOCUS.length; i++)
                 button(g, x + 60 + i * 47, t + 60, 45, Config.FOCUS[i], c.aimFocus == i, mx, my);
+            g.drawString(font, "Items", x + 14, t + 82, muted(), false);
+        }
+
+        if (!aim) {
+            g.drawString(font, "Range " + String.format("%.1f", c.swingRange), x + 14, t + 42, text(), false);
+            Glass.fill(g, barX(), t + 44, BAR, 4, 2, Glass.argb(0x808899, 0.6f));
+            Glass.fill(g, barX() + Math.round((c.swingRange - 1) / 4f * (BAR - 10)), t + 41, 10, 10, 5, accent());
+            g.drawString(font, "Prefer", x + 14, t + 64, text(), false);
+            button(g, x + 60, t + 60, 70, "Crits", c.preferCrits, mx, my);
+            button(g, x + 134, t + 60, 70, "Sprint Hits", !c.preferCrits, mx, my);
             g.drawString(font, "Items", x + 14, t + 82, muted(), false);
         }
 
@@ -75,10 +85,19 @@ public class ModuleScreen extends BaseScreen {
         double mx = event.x(), my = event.y();
         int x = left(), t = top();
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+        if (!aim) {
+            if (inside(mx, my, barX(), t + 39, BAR, 14)) {
+                dragging = true;
+                setSlider(mx);
+                return true;
+            }
+            if (inside(mx, my, x + 60, t + 60, 70, 16)) { Config.get().preferCrits = true; return true; }
+            if (inside(mx, my, x + 134, t + 60, 70, 16)) { Config.get().preferCrits = false; return true; }
+        }
         if (aim) {
             if (inside(mx, my, barX(), t + 39, BAR, 14)) {
                 dragging = true;
-                setSpeed(mx);
+                setSlider(mx);
                 return true;
             }
             for (int i = 0; i < Config.FOCUS.length; i++) {
@@ -113,15 +132,16 @@ public class ModuleScreen extends BaseScreen {
         return true;
     }
 
-    private void setSpeed(double mx) {
+    private void setSlider(double mx) {
         float v = Mth.clamp((float) ((mx - barX() - 5) / (BAR - 10)), 0f, 1f);
-        Config.get().aimSpeed = 30 + v * 330;
+        if (aim) Config.get().aimSpeed = 30 + v * 330;
+        else Config.get().swingRange = 1 + Math.round(v * 40) / 10f;
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (!dragging) return super.mouseDragged(event, dx, dy);
-        setSpeed(event.x());
+        setSlider(event.x());
         return true;
     }
 

@@ -14,7 +14,7 @@ public class HighlighterScreen extends BaseScreen {
 
     HighlighterScreen() { super("Highlighter"); }
 
-    private int top() { return (height - H) / 2; }
+    private int top() { return topFor(H); }
     private int barX() { return left() + 76; }
     private int barY(int i) { return top() + 44 + i * 18; }
 

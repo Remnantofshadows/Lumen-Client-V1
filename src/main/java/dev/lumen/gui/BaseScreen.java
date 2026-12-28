@@ -5,6 +5,7 @@ import dev.lumen.Lumen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 abstract class BaseScreen extends Screen {
@@ -12,7 +13,15 @@ abstract class BaseScreen extends Screen {
 
     BaseScreen(String title) { super(Component.literal(title)); }
 
-    int left() { return (width - W) / 2; }
+    private int panelH;
+    private boolean moving;
+    private double grabX, grabY;
+
+    int left() { return clamp((width - W) / 2 + Config.get().menuX, width - W); }
+
+    int topFor(int h) { return clamp((height - h) / 2 + Config.get().menuY, height - h); }
+
+    private static int clamp(int value, int max) { return Math.max(0, Math.min(value, Math.max(0, max))); }
 
     static int text() { return 0xFF000000 | Theme.current().text(); }
     static int muted() { return 0xFF000000 | Theme.current().muted(); }
@@ -21,6 +30,7 @@ abstract class BaseScreen extends Screen {
     }
 
     void panel(GuiGraphics g, int top, int h, String subtitle) {
+        panelH = h;
         Config c = Config.get();
         int x = left(), r = c.radius;
         // soft drop shadow
@@ -34,6 +44,11 @@ abstract class BaseScreen extends Screen {
         Glass.rim(g, x, top, W, h, r, 0.65f);
         g.drawString(font, title, x + 14, top + 11, text(), false);
         g.drawString(font, subtitle, x + 14, top + 23, muted(), false);
+        card(g, x + W - 22, top + 10, 14, 18, moving);
+        for (int dot = 0; dot < 6; dot++) { // grip dots
+            int dx = x + W - 18 + dot % 2 * 4, dy = top + 14 + dot / 2 * 4;
+            g.fill(dx, dy, dx + 2, dy + 2, muted());
+        }
     }
 
     /** A smaller pane of glass for rows and buttons. */
@@ -50,6 +65,34 @@ abstract class BaseScreen extends Screen {
 
     static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int x = left(), y = topFor(panelH);
+        if (event.button() == 0 && inside(event.x(), event.y(), x + W - 22, y + 10, 14, 18)) {
+            moving = true;
+            grabX = event.x() - x;
+            grabY = event.y() - y;
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (!moving) return super.mouseDragged(event, dx, dy);
+        Config c = Config.get();
+        c.menuX = clamp((int) (event.x() - grabX), width - W) - (width - W) / 2;
+        c.menuY = clamp((int) (event.y() - grabY), height - panelH) - (height - panelH) / 2;
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (moving) Config.save();
+        moving = false;
+        return super.mouseReleased(event);
     }
 
     @Override
