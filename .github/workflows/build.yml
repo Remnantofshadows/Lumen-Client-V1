@@ -11,4 +11,4 @@ jobs:
         with: { gradle-version: '9.2.1' }
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: lumen-1.0.4, path: build/libs/*.jar }
+        with: { name: lumen-1.0.5, path: build/libs/*.jar }

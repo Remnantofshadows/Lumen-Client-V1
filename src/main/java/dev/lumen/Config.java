@@ -19,7 +19,7 @@ public class Config {
     public boolean rainbow = false;
 
     // Not saved: always off after a restart
-    public transient boolean autoSwing = false, aimAssist = false, shieldCracker = false, jumpReset = false, spearSwap = false;
+    public transient boolean autoSwing = false, aimAssist = false, shieldCracker = false, jumpReset = false, spearSwap = false, wTap = false;
     public boolean protectListed = true;
 
     public List<String> swingItems = new ArrayList<>(List.of(ItemList.ANY_SWORD));
@@ -29,7 +29,7 @@ public class Config {
     public float aimSpeed = 90; // degrees per second, 30 to 360
 
     public float swingRange = 3; // blocks, 1 to 5
-    public boolean preferCrits = true, stuns = false;
+    public boolean preferCrits = true, stuns = false, reachSwap = false, sTap = false;
 
     // Menu appearance
     public int menuX = 0, menuY = 0; // offset from the screen center

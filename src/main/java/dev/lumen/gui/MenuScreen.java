@@ -32,10 +32,14 @@ public class MenuScreen extends BaseScreen {
                     () -> Config.get().jumpReset,
                     () -> Config.get().jumpReset = !Config.get().jumpReset,
                     null),
-            new Entry("Spear Swap", "Spear lunge on your keybind",
+            new Entry("Spear Swap", "Lunge or reach swap on a key",
                     () -> Config.get().spearSwap,
                     () -> Config.get().spearSwap = !Config.get().spearSwap,
                     ExtraScreen::spear),
+            new Entry("W-Tap", "Resets sprint after a hit",
+                    () -> Config.get().wTap,
+                    () -> Config.get().wTap = !Config.get().wTap,
+                    ExtraScreen::wTap),
             new Entry("Protect Players", "Combat modules skip real players",
                     () -> Config.get().protectListed,
                     () -> Config.get().protectListed = !Config.get().protectListed,
@@ -45,10 +49,10 @@ public class MenuScreen extends BaseScreen {
 
     private int rowHeight() {
         boolean tooTall = 46 + MODULES.size() * 38 > height - 8;
-        return Config.get().compact || tooTall ? 22 : 34;
+        return Config.get().compact || tooTall ? 20 : 34;
     }
     private int panelHeight() { return 46 + MODULES.size() * (rowHeight() + gap()); }
-    private int gap() { return rowHeight() < 34 ? 3 : 4; }
+    private int gap() { return rowHeight() < 34 ? 2 : 4; }
     private int top() { return topFor(panelHeight()); }
     private int themeX() { return left() + W - 80; }
 
@@ -61,8 +65,8 @@ public class MenuScreen extends BaseScreen {
         int x = left() + 8, y = top() + 40, h = rowHeight();
         for (Entry m : MODULES) {
             card(g, x, y, W - 16, h, inside(mx, my, x, y, W - 16, h));
-            g.drawString(font, m.name(), x + 9, y + 8, text(), false);
-            if (h > 22) g.drawString(font, m.info(), x + 9, y + 20, muted(), false);
+            g.drawString(font, m.name(), x + 9, h > 20 ? y + 8 : y + 6, text(), false);
+            if (h > 20) g.drawString(font, m.info(), x + 9, y + 20, muted(), false);
             if (m.settings() != null) g.drawString(font, "\u2699", x + W - 62, y + h / 2 - 4, muted(), false);
             toggle(g, x + W - 48, y + h / 2 - 6, m.enabled().getAsBoolean());
             y += h + gap();

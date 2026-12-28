@@ -23,7 +23,9 @@ public class Lumen implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(SpearSwap::tick);
         ClientTickEvents.START_CLIENT_TICK.register(ShieldCracker::tick); // before Auto Swing
         ClientTickEvents.START_CLIENT_TICK.register(AutoSwing::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(WTap::tick); // after Auto Swing
         ClientTickEvents.START_CLIENT_TICK.register(JumpReset::tick);
+        WTap.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
                 if (client.screen == null) client.setScreen(new MenuScreen());

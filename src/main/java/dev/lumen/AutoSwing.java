@@ -23,6 +23,7 @@ public final class AutoSwing {
             config.shieldCracker = false;
             config.jumpReset = false;
             config.spearSwap = false;
+            config.wTap = false;
             return;
         }
         if (!config.autoSwing || ShieldCracker.busy() || SpearSwap.busy() || client.screen != null || client.player.isUsingItem()) return;
