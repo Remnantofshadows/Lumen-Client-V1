@@ -6,6 +6,8 @@ import net.minecraft.util.Mth;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lumen.json");
@@ -19,6 +21,12 @@ public class Config {
     // Not saved: always off after a restart
     public transient boolean autoSwing = false, aimAssist = false;
     public boolean protectListed = true;
+
+    public List<String> swingItems = new ArrayList<>(List.of(ItemList.ANY_SWORD));
+    public List<String> aimItems = new ArrayList<>(List.of(ItemList.ANY_SWORD));
+    public static final String[] FOCUS = {"Head", "Center", "Legs", "Silent"};
+    public int aimFocus = 1;
+    public float aimSpeed = 90; // degrees per second, 30 to 360
 
     // Menu appearance
     public int theme = 0;

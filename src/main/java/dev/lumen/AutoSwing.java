@@ -3,7 +3,6 @@ package dev.lumen;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -17,7 +16,7 @@ public final class AutoSwing {
             return;
         }
         if (!config.autoSwing || client.screen != null || client.player.isUsingItem()) return;
-        if (!client.player.getMainHandItem().is(ItemTags.SWORDS)) return;
+        if (!ItemList.matches(config.swingItems, client.player.getMainHandItem())) return;
         if (client.player.getAttackStrengthScale(0.5f) < 0.9f) return;
 
         // The crosshair only reports an entity if it is in reach and not behind a block
