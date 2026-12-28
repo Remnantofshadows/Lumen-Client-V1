@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Nudges the mouse toward the nearest NPC in reach. Real (tab-list) players are never targeted. */
+/** Nudges the mouse toward the nearest NPC in reach. Skips real players while Protect Players is on. */
 public final class AimAssist {
     private static final double CONE = 45;       // only helps if already roughly facing the NPC (degrees)
     private static final double MAX_SPEED = 90;  // degrees per second
@@ -24,7 +24,7 @@ public final class AimAssist {
 
         for (Player target : client.level.players()) {
             if (target == player || !target.isAlive() || target.isSpectator()) continue;
-            if (AutoSwing.isListed(client, target)) continue;
+            if (Config.get().protectListed && AutoSwing.isListed(client, target)) continue;
             if (target.getBoundingBox().distanceToSqr(eye) > reach * reach) continue;
             if (!player.hasLineOfSight(target)) continue;
 

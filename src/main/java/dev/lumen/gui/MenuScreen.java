@@ -24,7 +24,7 @@ public class MenuScreen extends BaseScreen {
                     () -> Config.get().aimAssist,
                     () -> Config.get().aimAssist = !Config.get().aimAssist,
                     null),
-            new Entry("Protect Players", "Auto Swing skips tab-list players",
+            new Entry("Protect Players", "Both assists skip real players",
                     () -> Config.get().protectListed,
                     () -> Config.get().protectListed = !Config.get().protectListed,
                     null));

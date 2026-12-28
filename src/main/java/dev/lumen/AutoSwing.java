@@ -28,8 +28,12 @@ public final class AutoSwing {
         KeyMapping.click(KeyBindingHelper.getBoundKeyOf(client.options.keyAttack));
     }
 
-    /** Real players normally appear in the tab list; most plugin NPCs do not. */
+    /**
+     * True if this looks like a real player. Real accounts use UUID version 4 (3 in offline mode).
+     * Citizens-style NPCs use version 2, even when they show up in the tab list.
+     */
     static boolean isListed(Minecraft client, Player target) {
+        if (target.getUUID().version() == 2) return false;
         return client.getConnection() == null || client.getConnection().getListedOnlinePlayers().stream()
                 .anyMatch(info -> info.getProfile().id().equals(target.getUUID()));
     }
