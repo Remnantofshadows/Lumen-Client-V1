@@ -15,7 +15,19 @@ public class MenuScreen extends BaseScreen {
             new Entry("Highlighter", "Outline players through walls",
                     () -> Config.get().highlighter,
                     () -> Config.get().highlighter = !Config.get().highlighter,
-                    HighlighterScreen::new));
+                    HighlighterScreen::new),
+            new Entry("Auto Swing", "Sword-clicks NPCs in your crosshair",
+                    () -> Config.get().autoSwing,
+                    () -> Config.get().autoSwing = !Config.get().autoSwing,
+                    null),
+            new Entry("Aim Assist", "Helps aim at NPCs, sword in hand",
+                    () -> Config.get().aimAssist,
+                    () -> Config.get().aimAssist = !Config.get().aimAssist,
+                    null),
+            new Entry("Protect Players", "Auto Swing skips tab-list players",
+                    () -> Config.get().protectListed,
+                    () -> Config.get().protectListed = !Config.get().protectListed,
+                    null));
 
     public MenuScreen() { super("Lumen"); }
 

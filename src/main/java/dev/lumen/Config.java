@@ -16,6 +16,10 @@ public class Config {
     public float hue = 0.881f, saturation = 0.627f, brightness = 1.0f;
     public boolean rainbow = false;
 
+    // Not saved: always off after a restart
+    public transient boolean autoSwing = false, aimAssist = false;
+    public boolean protectListed = true;
+
     // Menu appearance
     public int theme = 0;
     public float opacity = 0.55f;
