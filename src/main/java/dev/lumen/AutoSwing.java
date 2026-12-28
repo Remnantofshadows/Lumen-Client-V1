@@ -11,11 +11,13 @@ public final class AutoSwing {
     public static void tick(Minecraft client) {
         Config config = Config.get();
         if (client.player == null || client.level == null) {
-            config.autoSwing = false; // leaving a world switches both off
+            config.autoSwing = false; // leaving a world switches the combat modules off
             config.aimAssist = false;
+            config.shieldCracker = false;
+            config.jumpReset = false;
             return;
         }
-        if (!config.autoSwing || client.screen != null || client.player.isUsingItem()) return;
+        if (!config.autoSwing || ShieldCracker.busy() || client.screen != null || client.player.isUsingItem()) return;
         if (!ItemList.matches(config.swingItems, client.player.getMainHandItem())) return;
         if (client.player.getAttackStrengthScale(0.5f) < 0.9f) return;
 

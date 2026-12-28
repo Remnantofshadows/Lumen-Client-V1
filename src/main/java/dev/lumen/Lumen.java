@@ -18,7 +18,9 @@ public class Lumen implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lumen", "main"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.lumen.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, category));
+        ClientTickEvents.START_CLIENT_TICK.register(ShieldCracker::tick); // before Auto Swing
         ClientTickEvents.START_CLIENT_TICK.register(AutoSwing::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(JumpReset::tick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
                 if (client.screen == null) client.setScreen(new MenuScreen());

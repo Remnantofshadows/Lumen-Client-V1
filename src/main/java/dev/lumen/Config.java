@@ -19,7 +19,7 @@ public class Config {
     public boolean rainbow = false;
 
     // Not saved: always off after a restart
-    public transient boolean autoSwing = false, aimAssist = false;
+    public transient boolean autoSwing = false, aimAssist = false, shieldCracker = false, jumpReset = false;
     public boolean protectListed = true;
 
     public List<String> swingItems = new ArrayList<>(List.of(ItemList.ANY_SWORD));
